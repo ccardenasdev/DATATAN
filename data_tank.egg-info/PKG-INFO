@@ -1,0 +1,72 @@
+Metadata-Version: 2.4
+Name: data-tank
+Version: 0.1.0
+Summary: Local profiling, transformation, and analysis pipeline for Saber 11 data.
+Requires-Python: >=3.12
+Description-Content-Type: text/markdown
+Requires-Dist: matplotlib>=3.8
+Requires-Dist: numpy>=1.26
+Requires-Dist: pandas>=2.2
+Requires-Dist: pyarrow>=15
+Provides-Extra: dev
+Requires-Dist: pytest>=8.0; extra == "dev"
+Requires-Dist: ruff>=0.6; extra == "dev"
+Provides-Extra: notebook
+Requires-Dist: jupyter>=1.0; extra == "notebook"
+
+# Data Tank
+
+Pipeline local para perfilar, transformar y analizar los resultados Saber 11 de Medellín (2022).
+El archivo de origen se conserva en `data/raw/`; los resultados se generan en Parquet.
+
+## Requisitos
+
+- Python 3.12 o superior.
+- Dependencias instaladas desde `pyproject.toml`.
+
+## Instalación
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e ".[dev]"
+```
+
+En Linux o macOS, activa el entorno con `source .venv/bin/activate`.
+La instalación de Jupyter es opcional: `python -m pip install -e ".[notebook]"`.
+
+## Ejecución
+
+El CSV esperado es `data/raw/saber11_medellin_2022.csv`.
+
+```powershell
+python main.py profile
+python main.py transform
+python main.py report
+python main.py all
+```
+
+También se puede especificar otra ruta de entrada con `--source ruta/al/archivo.csv`.
+`profile` genera diagnóstico en `reports/output/profiling/` sin modificar el CSV.
+`transform` valida y publica `data/processed/saber11_medellin_2022_processed.parquet`
+y su auditoría. `report` genera análisis y figuras a partir exclusivamente de esos
+datos procesados cuando existe una auditoría sin errores críticos.
+
+## Decisiones sobre los datos
+
+El perfilamiento encontró filas completas duplicadas, pero no existe identificador de
+estudiante que permita distinguir repeticiones de personas diferentes. Por eso se
+conservan y se documentan; los conteos de reportes son conteos de filas, no de
+estudiantes únicos verificados. Los valores faltantes también se conservan. No se
+derivan niveles de rendimiento ni categorías que no estén definidas por una fuente
+oficial.
+
+## Calidad y pruebas
+
+```powershell
+python -m pytest
+python -m ruff check .
+```
+
+Las rutas se resuelven desde el proyecto con `pathlib`; el pipeline no requiere
+servicios externos.
